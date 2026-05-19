@@ -1,20 +1,31 @@
+# ts-api-practice
+
 Este proyecto sirve para practicar el consumo de APIs públicas con TypeScript.
 
 Aquí puedes experimentar con peticiones HTTP, manejo de respuestas, tipado de datos y patrones habituales al integrar servicios externos en una aplicación.
 
-# Cómo funciona `fetchUsers` en `index.ts`
+## Cómo ejecutarlo
+
+```bash
+npm install
+npx tsx index.ts
+```
+
+---
+
+## Cómo funciona `fetchUsers` en `index.ts`
 
 Este documento describe cómo está armada la función `fetchUsers` para consumir la API pública de [JSONPlaceholder](https://jsonplaceholder.typicode.com/) y mostrar usuarios en consola.
 
-## Vista general del flujo
+### Vista general del flujo
 
-```
+```text
 fetchUsers()  →  fetch(url)  →  validar response.ok  →  response.json()  →  recorrer y mostrar usuarios
 ```
 
 La función es **asíncrona**: no bloquea el hilo mientras espera la respuesta de la red. Usa `async`/`await` para leer el código en orden, como si fuera síncrono.
 
-## 1. El tipo `User` (contrato de datos)
+### 1. El tipo `User` (contrato de datos)
 
 Antes de la función se define una interfaz que describe la forma de cada usuario que esperamos recibir:
 
@@ -31,18 +42,18 @@ TypeScript usa esta interfaz para tipar el array después de parsear el JSON (`U
 
 > La API devuelve `username`, no `usarname`. El tipado sigue siendo útil para practicar, pero conviene alinear el nombre del campo con la respuesta real cuando quieras usar `user.username` en el código.
 
-## 2. Firma de la función
+### 2. Firma de la función
 
 ```typescript
 async function fetchUsers(): Promise<void>
 ```
 
 | Parte | Significado |
-|--------|-------------|
+| --- | --- |
 | `async` | La función puede usar `await` y siempre devuelve una promesa por dentro. |
 | `Promise<void>` | Cuando termina, no devuelve un valor útil al llamador; solo hace efectos secundarios (logs en consola). |
 
-## 3. URL del recurso
+### 3. URL del recurso
 
 ```typescript
 const url = 'https://jsonplaceholder.typicode.com/users'
@@ -50,7 +61,7 @@ const url = 'https://jsonplaceholder.typicode.com/users'
 
 Es el endpoint **GET** que devuelve un array JSON con 10 usuarios de ejemplo. No requiere API key ni cabeceras especiales para practicar.
 
-## 4. Petición HTTP con `fetch`
+### 4. Petición HTTP con `fetch`
 
 ```typescript
 const response = await fetch(url)
@@ -60,7 +71,7 @@ const response = await fetch(url)
 - `await` **pausa** la ejecución dentro de `fetchUsers` hasta que llega la respuesta (cabeceras + cuerpo en stream), sin bloquear todo el programa.
 - `response` es un objeto `Response` con `status`, `ok`, `headers`, y métodos como `.json()`.
 
-## 5. Comprobar si la petición fue correcta
+### 5. Comprobar si la petición fue correcta
 
 ```typescript
 if (!response.ok) {
@@ -70,7 +81,7 @@ if (!response.ok) {
 
 `response.ok` es `true` cuando el código HTTP está entre 200 y 299. Si el servidor responde 404, 500, etc., se lanza un error y el flujo salta al `catch`.
 
-## 6. Convertir el cuerpo a objetos JavaScript
+### 6. Convertir el cuerpo a objetos JavaScript
 
 ```typescript
 const users: User[] = await response.json()
@@ -80,7 +91,7 @@ const users: User[] = await response.json()
 - `response.json()` lo parsea y devuelve una promesa; otro `await` espera a que termine el parseo.
 - El resultado se anota como `User[]`: un array de usuarios según nuestra interfaz.
 
-## 7. Mostrar los datos
+### 7. Mostrar los datos
 
 ```typescript
 users.forEach(user => {
@@ -90,7 +101,7 @@ users.forEach(user => {
 
 `forEach` recorre cada elemento del array. En cada iteración, `user` tiene tipo `User` y se imprimen las propiedades usadas en la plantilla de texto.
 
-## 8. Manejo de errores (`try` / `catch`)
+### 8. Manejo de errores (`try` / `catch`)
 
 Todo el bloque anterior va dentro de `try`. Si falla `fetch`, el parseo JSON o el `throw` por `!response.ok`, se ejecuta:
 
@@ -102,7 +113,7 @@ catch (error) {
 
 Así un fallo de red o un status de error no tumba el proceso sin mensaje; se registra el problema en consola.
 
-## 9. Arranque del programa
+### 9. Arranque del programa
 
 Al final del archivo:
 
@@ -110,9 +121,9 @@ Al final del archivo:
 fetchUsers()
 ```
 
-Se invoca la función una vez al ejecutar el script (por ejemplo con `npx tsx index.ts`). Como no se usa `await` aquí, la promesa queda en segundo plano hasta que termina o falla; para scripts de una sola tarea suele ser suficiente.
+Se invoca la función una vez al ejecutar el script. Como no se usa `await` aquí, la promesa queda en segundo plano hasta que termina o falla; para scripts de una sola tarea suele ser suficiente.
 
-## Orden de ejecución (resumen)
+### Orden de ejecución (resumen)
 
 1. Se llama `fetchUsers()`.
 2. Se imprime *"obteniendo datos de la API..."*.
@@ -122,17 +133,9 @@ Se invoca la función una vez al ejecutar el script (por ejemplo con `npx tsx in
 6. Se listan id, nombre y email de cada usuario.
 7. Se imprime *"<---Fin--->"*.
 
-## Cómo ejecutarlo
+### Posibles mejoras para seguir practicando
 
-Desde la raíz del proyecto (con dependencias instaladas):
-
-```bash
-npx tsx index.ts
-```
-
-## Posibles mejoras para seguir practicando
-
-- Devolver `User[]` desde `fetchUsers` en lugar de `void`, y separar “obtener datos” de “mostrar en consola”.
+- Devolver `User[]` desde `fetchUsers` en lugar de `void`, y separar "obtener datos" de "mostrar en consola".
 - Usar `username` en la interfaz para coincidir con la API.
 - Tipar el `catch` comprobando si `error` es instancia de `Error`.
 - Añadir un script en `package.json`, por ejemplo `"start": "tsx index.ts"`.
